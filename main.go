@@ -41,6 +41,7 @@ func main() {
 		UDPSocks   bool
 		UDP        bool
 		TCP        bool
+		HttpProxy  string
 		Plugin     string
 		PluginOpts string
 	}
@@ -62,6 +63,7 @@ func main() {
 	flag.StringVar(&flags.PluginOpts, "plugin-opts", "", "Set SIP003 plugin options. (e.g., \"server;tls;host=mydomain.me\")")
 	flag.BoolVar(&flags.UDP, "udp", false, "(server-only) enable UDP support")
 	flag.BoolVar(&flags.TCP, "tcp", true, "(server-only) enable TCP support")
+	flag.StringVar(&flags.HttpProxy, "http-proxy", "", "(client-only) http CONNECT listen address")
 	flag.BoolVar(&config.TCPCork, "tcpcork", false, "coalesce writing first few packets")
 	flag.DurationVar(&config.UDPTimeout, "udptimeout", 5*time.Minute, "UDP tunnel timeout")
 	flag.Parse()
@@ -145,6 +147,10 @@ func main() {
 
 		if flags.RedirTCP6 != "" {
 			go redir6Local(flags.RedirTCP6, addr, ciph.StreamConn)
+		}
+
+		if flags.HttpProxy != "" {
+			go httpLocal(flags.HttpProxy, addr, ciph.StreamConn)
 		}
 	}
 

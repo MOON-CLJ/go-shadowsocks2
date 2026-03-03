@@ -10,6 +10,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/shadowsocks/go-shadowsocks2/httpproxy"
 	"github.com/shadowsocks/go-shadowsocks2/socks"
 )
 
@@ -202,4 +203,9 @@ func (w *corkedConn) Write(p []byte) (int, error) {
 		return w.bufw.Write(p)
 	}
 	return w.Conn.Write(p)
+}
+
+func httpLocal(addr, server string, shadow func(net.Conn) net.Conn) {
+	logf("http proxy %s <-> %s", addr, server)
+	tcpLocal(addr, server, shadow, func(c net.Conn) (socks.Addr, error) { return httpproxy.Handshake(c) })
 }
